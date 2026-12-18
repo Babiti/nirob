@@ -1,0 +1,31 @@
+# Never commit real ledgers, profiles, keys or secrets
+*.ledger
+*.ledger.json
+*.nirob
+profiles/
+*.key
+*.pem
+*.age
+.env
+.env.*
+!.env.example
+secrets/
+
+# Never commit patent or other private material
+nirob-private/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+target/
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

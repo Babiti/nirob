@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nirob:schema:ledger-entry:0.1",
+  "title": "NiroB ledger entry",
+  "description": "One piece of a person's AI intelligence in the NiroB ledger format, version 0.1 (draft).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "category",
+    "content",
+    "status",
+    "sensitivity",
+    "scope",
+    "source",
+    "confirmations",
+    "use_count",
+    "created_at",
+    "updated_at",
+    "current",
+    "previous_versions",
+    "supersedes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "ULID, unique within the ledger.",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "category": {
+      "enum": ["instruction", "context", "style", "prompt", "playbook", "correction"]
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Same as current.content; kept at the top level for easy reading."
+    },
+    "status": {
+      "enum": ["active", "superseded", "archived"]
+    },
+    "sensitivity": {
+      "enum": ["public", "personal", "confidential", "restricted"]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["models", "projects"],
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "description": "Assistant identifiers allowed to read this entry, or [\"*\"] for all."
+        },
+        "projects": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Projects this entry is limited to. Empty means all projects."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "trigger", "origin", "verified_origin"],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "description": "Where the intelligence came from, e.g. chatgpt, claude, gemini, nirob-app."
+        },
+        "conversation_ref": {
+          "type": ["string", "null"]
+        },
+        "trigger": {
+          "enum": ["note", "repeat", "manual", "import"]
+        },
+        "origin": {
+          "enum": ["user_typed", "user_pasted", "file", "web", "tool_output", "model_output"]
+        },
+        "verified_origin": {
+          "type": "boolean",
+          "description": "False when the implementation could not observe where the text came from, e.g. a note received over MCP."
+        }
+      }
+    },
+    "confirmations": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many times the person has given this intelligence."
+    },
+    "use_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many times the entry has been served to a model."
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "current": { "$ref": "#/$defs/version" },
+    "previous_versions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/version" },
+      "maxItems": 3,
+      "description": "Earlier versions, newest first. At most the ledger's version_window (2 or 3)."
+    },
+    "supersedes": {
+      "type": ["string", "null"],
+      "description": "Id of the entry this one replaced, if any."
+    }
+  },
+  "$defs": {
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content", "changed_at", "prev_hash", "hash"],
+      "properties": {
+        "content": { "type": "string", "minLength": 1 },
+        "changed_at": { "type": "string", "format": "date-time" },
+        "prev_hash": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

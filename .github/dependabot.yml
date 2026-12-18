@@ -1,0 +1,9 @@
+# Keeps GitHub Actions up to date with security fixes.
+# Add an entry for each package ecosystem (npm, cargo, pip) once code exists.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
