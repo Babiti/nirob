@@ -12,7 +12,7 @@ license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Barakat Tiamiyu" }]
 requires-python = ">=3.10"
 dependencies = [
-    "cryptography>=42",
+    "cryptography>=51.0.1",
     "keyring>=25",
     "mcp>=1.2",
 ]
