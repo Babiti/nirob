@@ -13,7 +13,7 @@ authors = [{ name = "Barakat Tiamiyu" }]
 requires-python = ">=3.10"
 dependencies = [
     "cryptography>=42",
-    "keyring>=25",
+    "keyring>=25.7.0",
     "mcp>=1.2",
 ]
 keywords = ["ai", "llm", "mcp", "memory", "privacy", "local-first"]
