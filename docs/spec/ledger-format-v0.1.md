@@ -1,6 +1,6 @@
 # NiroB ledger format, version 0.1 (draft)
 
-**Status: draft for discussion. It will change before 1.0.**
+**Status: implemented in NiroB 0.1 (`src/nirob`). It may still change before 1.0.**
 
 This document defines how NiroB stores a person's AI intelligence, so that any tool can read and write it. The key words "MUST", "SHOULD" and "MAY" are used as in RFC 2119.
 
@@ -112,7 +112,7 @@ The full JSON Schema is in [`schema/ledger-entry.schema.json`](../../schema/ledg
 - `current` holds the live content. `previous_versions` holds at most `version_window` earlier versions, newest first.
 - When content changes, the old `current` moves to the front of `previous_versions`, and the new content becomes `current`. If `previous_versions` is then longer than `version_window`, the oldest is dropped.
 - Each version's `hash` is `"sha256:"` followed by the lowercase hex SHA-256 of the JSON Canonicalization Scheme (RFC 8785) serialisation of `{"content", "changed_at", "prev_hash"}`.
-- `prev_hash` is the `hash` of the next-older kept version, or `null` for the oldest kept version. When the oldest version is dropped, the new oldest version's `prev_hash` is set to `null` and its `hash` recomputed (re-anchoring).
+- `prev_hash` is the `hash` of the next-older kept version, or `null` for the oldest kept version. When the oldest version is dropped, the new oldest version's `prev_hash` is set to `null` (re-anchoring), and the hash of every kept version is then recomputed in order from the oldest to `current`, because each hash depends on the one before it.
 - A reader SHOULD verify the chain and flag any entry whose hashes don't match, as edited outside a conforming tool.
 
 Changing an entry's meaning (not just its wording) SHOULD create a new entry whose `supersedes` points to the old one, which becomes `superseded`.
@@ -167,9 +167,17 @@ The profile is what a model receives at the start of a session. It MUST contain 
 - Entries are chosen in this order until `token_budget` is reached: corrections, instructions, style, context, then the rest; within a category, by `use_count` and recency.
 - Every export MUST be recorded in the disclosure log (time, destination model, entry ids).
 
-## 8. Open questions
+## 8. Reference implementation choices
 
-- Exact repeat-detection method and similarity threshold.
-- Whether `conversation_ref` should hold anything, given privacy.
+The reference implementation (`src/nirob`) settles these for v0.1. Other implementations MAY differ.
+
+- **Repeat detection.** Sentences the person typed that look like intelligence are fingerprinted on the device (word set and character trigrams, with light stemming and a small synonym map). Two pieces of text are the same when the mean of word-set Jaccard and trigram cosine is at least 0.6. Waiting candidates expire after 90 days. Text already in the ledger raises the entry's `confirmations` instead of creating a duplicate.
+- **Token budget.** Default 800, estimated at four characters per token. An entry that does not fit is skipped and shorter ones after it may still be included.
+- **Unsafe notes.** Notes that look like prompt injection, or that hold links when the origin is unverified, are held for the person's review and never served until accepted.
+- **`conversation_ref`.** Always `null`, for privacy.
+
+## 9. Open questions
+
 - Mapping to and from the Open Memory Protocol and MCP resources.
-- Default `token_budget`.
+- Commands to forget, list or correct entries from inside a chat.
+- Local embeddings for repeat detection across different wordings.

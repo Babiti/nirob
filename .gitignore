@@ -29,3 +29,8 @@ __pycache__/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Python packaging and tools
+*.egg-info/
+.pytest_cache/
+.ruff_cache/

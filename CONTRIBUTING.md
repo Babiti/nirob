@@ -1,6 +1,26 @@
 # Contributing to NiroB
 
-Thank you for helping. NiroB is at the design stage, so the most useful contributions right now are reviews of the [ledger format spec](docs/spec/ledger-format-v0.1.md), security feedback, and ideas for the categories and record rules.
+Thank you for helping. NiroB is in alpha. Useful contributions right now are bug reports, tests, security feedback, reviews of the [ledger format spec](docs/spec/ledger-format-v0.1.md), and work on the roadmap's next items (the browser extension and the desktop interface).
+
+## Development setup
+
+```
+git clone https://github.com/Babiti/nirob
+cd nirob
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest
+ruff check src tests && ruff format --check src tests
+```
+
+Tests never touch your real ledger or keychain. To try the tool without affecting your own ledger, point it at a scratch folder with `--home` or `NIROB_HOME`.
+
+Some rules for code:
+
+- No network calls and no AI model calls in the core. NiroB must stay local and cost no tokens.
+- Text from web pages, files, tools or models must never create an entry by `note` or `repeat` (spec section 5). Add a test when you touch the record rules.
+- New dependencies need a good reason; each one is a supply-chain risk.
 
 ## Ground rules
 

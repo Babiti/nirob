@@ -51,9 +51,12 @@ We will credit you in the release notes unless you ask us not to. Please give us
 | Protected `main` branch | No force pushes or deletion of `main` |
 | `.gitignore` rules | Keep ledgers, profiles, keys and `.env` files out of the repository |
 | Minimal workflow permissions | Workflows get read-only access unless a step needs more |
+| Code scanning (CodeQL) | Security-extended queries on every push, pull request and weekly |
+| CI tests and lint | The test suite on Windows, macOS and Linux, and ruff with its security (bandit) rules |
+| Dependency audit (pip-audit) | Fails the build when a dependency has a known vulnerability |
 
-Code scanning (CodeQL) will be added once the first code lands.
+The security model, including its limits, is in [docs/security-model.md](docs/security-model.md).
 
 ## Supported versions
 
-NiroB is pre-alpha. Only the latest commit on `main` receives security fixes until version 1.0.
+NiroB is alpha. Only the latest commit on `main` receives security fixes until version 1.0.
