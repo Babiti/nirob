@@ -295,8 +295,8 @@ def cmd_undo(store: Store, args) -> int:
 
 def cmd_trust(store: Store, args) -> int:
     with _open(store) as ledger:
-        trusted = ledger.trust(args.model, not args.remove)
-        print("Models trusted with confidential entries: " + (", ".join(trusted) or "none"))
+        model_names = ledger.trust(args.model, not args.remove)
+        print("Trusted models: " + (", ".join(model_names) or "none"))
     return EXIT_OK
 
 

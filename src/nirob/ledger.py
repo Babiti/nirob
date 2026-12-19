@@ -87,7 +87,7 @@ def new_document(tool_name: str = "NiroB", version_window: int = 3) -> dict[str,
         "settings": {
             "repeat_threshold": 2,
             "token_budget": DEFAULT_TOKEN_BUDGET,
-            "trusted_confidential": [],
+            "trusted_models": [],
         },
         "candidates": [],
         "quarantine": [],
@@ -520,7 +520,7 @@ class Ledger:
     def servable(self, model: str, project: str | None = None) -> list[Entry]:
         """Active entries this model may read (spec 3.3, 3.4 and 7)."""
         model = model.strip().lower()
-        trusted = set(self.settings["trusted_confidential"])
+        trusted = set(self.settings["trusted_models"])
         out = []
         for entry in self.active():
             if entry["sensitivity"] == "restricted":
@@ -608,14 +608,14 @@ class Ledger:
 
     def trust(self, model: str, trusted: bool = True) -> list[str]:
         model = model.strip().lower()
-        current = set(self.settings["trusted_confidential"])
+        current = set(self.settings["trusted_models"])
         if trusted:
             current.add(model)
         else:
             current.discard(model)
-        self.settings["trusted_confidential"] = sorted(current)
+        self.settings["trusted_models"] = sorted(current)
         self.changed = True
-        return self.settings["trusted_confidential"]
+        return self.settings["trusted_models"]
 
     # --- checks and reports ----------------------------------------------------------------
 

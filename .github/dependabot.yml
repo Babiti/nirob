@@ -9,6 +9,9 @@ updates:
 
   - package-ecosystem: pip
     directory: /
+    # NiroB is a library-style package: only raise minimum versions when a newer
+    # release is actually required (for example, for a security fix).
+    versioning-strategy: increase-if-necessary
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
